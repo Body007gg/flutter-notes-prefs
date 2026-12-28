@@ -9,7 +9,9 @@ import 'package:google_fonts/google_fonts.dart';
 
 @RoutePage(name: 'LogicNoteRoute')
 class LogicNote extends StatefulWidget {
-  const LogicNote({super.key});
+  const LogicNote({super.key, this.note});
+
+  final NoteModel? note;
 
   @override
   State<LogicNote> createState() => _LogicNoteState();
@@ -22,16 +24,23 @@ class _LogicNoteState extends State<LogicNote> {
 
   @override
   void initState() {
-    initPref();
     super.initState();
+    _initPref();
   }
 
-  void initPref() async {
+  Future<void> _initPref() async {
+    if (widget.note case final note?) {
+      titleController.text = note.title;
+      descController.text = note.subtitle;
+      return;
+    }
+
     await _pref.init();
-    final String? textTitle = _pref.getText();
-    titleController.text = textTitle ?? '';
-    final String? textDesc = _pref.getDesc();
-    descController.text = textDesc ?? '';
+    if (!mounted) return;
+    setState(() {
+      titleController.text = _pref.getText() ?? '';
+      descController.text = _pref.getDesc() ?? '';
+    });
   }
 
   @override
@@ -49,7 +58,7 @@ class _LogicNoteState extends State<LogicNote> {
         backgroundColor: const Color(0xFFF5F3FF),
         centerTitle: true,
         title: Text(
-          'Новая задача',
+          widget.note == null ? 'Новая задача' : 'Редактировать',
           style: GoogleFonts.manrope(
             fontSize: 28,
             fontWeight: FontWeight.w700,
@@ -83,7 +92,10 @@ class _LogicNoteState extends State<LogicNote> {
             hint: 'Введите название',
             controller: titleController,
             onChange: (value) {
-              _pref.SaveText(value ?? '');
+              if (widget.note == null) {
+                _pref.SaveText(value ?? '');
+              }
+              setState(() {});
             },
           ),
           const SizedBox(height: 20),
@@ -93,20 +105,25 @@ class _LogicNoteState extends State<LogicNote> {
             controller: descController,
             maxLines: 5,
             onChange: (value) {
-              _pref.SaveDesc(value ?? '');
+              if (widget.note == null) {
+                _pref.SaveDesc(value ?? '');
+              }
             },
           ),
           SizedBox(height: 320),
           AppButton(
-            text: 'Добавить',
-            onPressed: () {
-              context.router.pop(
-                NoteModel(
-                  title: titleController.text.trim(),
-                  subtitle: descController.text.trim(),
-                ),
-              );
-            },
+            text: widget.note == null ? 'Сохранить' : 'Изменить',
+            onPressed: titleController.text.trim().isEmpty
+                ? null
+                : () {
+                    context.router.pop(
+                      NoteModel(
+                        id: widget.note?.id,
+                        title: titleController.text.trim(),
+                        subtitle: descController.text.trim(),
+                      ),
+                    );
+                  },
           ),
         ],
       ),

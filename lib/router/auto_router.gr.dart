@@ -12,18 +12,48 @@ part of 'auto_router.dart';
 
 /// generated route for
 /// [LogicNote]
-class LogicNoteRoute extends PageRouteInfo<void> {
-  const LogicNoteRoute({List<PageRouteInfo>? children})
-    : super(LogicNoteRoute.name, initialChildren: children);
+class LogicNoteRoute extends PageRouteInfo<LogicNoteRouteArgs> {
+  LogicNoteRoute({Key? key, NoteModel? note, List<PageRouteInfo>? children})
+    : super(
+        LogicNoteRoute.name,
+        args: LogicNoteRouteArgs(key: key, note: note),
+        initialChildren: children,
+      );
 
   static const String name = 'LogicNoteRoute';
 
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      return const LogicNote();
+      final args = data.argsAs<LogicNoteRouteArgs>(
+        orElse: () => const LogicNoteRouteArgs(),
+      );
+      return LogicNote(key: args.key, note: args.note);
     },
   );
+}
+
+class LogicNoteRouteArgs {
+  const LogicNoteRouteArgs({this.key, this.note});
+
+  final Key? key;
+
+  final NoteModel? note;
+
+  @override
+  String toString() {
+    return 'LogicNoteRouteArgs{key: $key, note: $note}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! LogicNoteRouteArgs) return false;
+    return key == other.key && note == other.note;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ note.hashCode;
 }
 
 /// generated route for

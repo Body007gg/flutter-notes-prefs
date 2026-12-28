@@ -3,15 +3,24 @@ import 'package:flutterhomework3notes/core/ui/colors.dart';
 import 'package:flutterhomework3notes/data/data.models/note_model.dart';
 
 class NoteCard extends StatelessWidget {
-  const NoteCard({super.key, required this.note, required this.onTap});
+  const NoteCard({
+    super.key,
+    required this.note,
+    required this.number,
+    required this.onTap,
+    required this.onLongPress,
+  });
 
   final NoteModel note;
+  final int number;
   final VoidCallback onTap;
+  final VoidCallback onLongPress;
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
+      onLongPress: onLongPress,
       child: Container(
         width: double.infinity,
         margin: const EdgeInsets.only(bottom: 12),
@@ -24,7 +33,7 @@ class NoteCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              note.title,
+              '$number. ${note.title}',
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: .w700,

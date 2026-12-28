@@ -58,6 +58,24 @@ class _NoteScreenState extends State<NoteScreen> {
     );
   }
 
+  Future<void> _editNote(NoteModel note) async {
+    final editedNote = await context.router.push<NoteModel>(
+      LogicNoteRoute(note: note),
+    );
+    if (editedNote == null) return;
+
+    try {
+      await _noteDatabase.updateNote(editedNote);
+      if (!mounted) return;
+      setState(() {
+        final index = notes.indexWhere((savedNote) => savedNote.id == note.id);
+        if (index != -1) notes[index] = editedNote;
+      });
+    } catch (error) {
+      if (mounted) _showSaveError(error);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
@@ -185,6 +203,7 @@ class _NoteScreenState extends State<NoteScreen> {
 
                 return NoteCard(
                   note: note,
+                  number: index + 1,
                   onTap: () async {
                     final delete = await context.router.push<bool>(
                       NoteDetailRoute(note: note),
@@ -207,6 +226,7 @@ class _NoteScreenState extends State<NoteScreen> {
                       }
                     }
                   },
+                  onLongPress: () => _editNote(note),
                 );
               },
             ),
@@ -234,9 +254,7 @@ class _NoteScreenState extends State<NoteScreen> {
       // ),
       floatingActionButton: FloatingActionButton(
         onPressed: () async {
-          final result = await context.router.push<NoteModel>(
-            const LogicNoteRoute(),
-          );
+          final result = await context.router.push<NoteModel>(LogicNoteRoute());
           if (result != null) {
             try {
               final savedNote = await _noteDatabase.insertNote(result);

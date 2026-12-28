@@ -63,6 +63,17 @@ void main() {
             .having((note) => note.subtitle, 'subtitle', 'Stored locally'),
       ]);
 
+      await reopenedDatabase.updateNote(
+        NoteModel(
+          id: savedNote.id,
+          title: 'Updated note',
+          subtitle: 'Updated locally',
+        ),
+      );
+      final updatedNotes = await reopenedDatabase.getNotes();
+      expect(updatedNotes.single.title, 'Updated note');
+      expect(updatedNotes.single.subtitle, 'Updated locally');
+
       await reopenedDatabase.deleteNote(savedNote.id!);
       expect(await reopenedDatabase.getNotes(), isEmpty);
     } finally {
@@ -136,17 +147,47 @@ void main() {
     await tester.tap(find.byIcon(Icons.add));
     await tester.pumpAndSettle();
     expect(find.text('Новая задача'), findsOneWidget);
+    final saveButton = find.widgetWithText(ElevatedButton, 'Сохранить');
+    expect(tester.widget<ElevatedButton>(saveButton).onPressed, isNull);
 
     await tester.enterText(find.byType(TextField).at(0), 'Test task');
+    await tester.pump();
+    expect(tester.widget<ElevatedButton>(saveButton).onPressed, isNotNull);
     await tester.enterText(find.byType(TextField).at(1), 'Test description');
-    await tester.tap(find.text('Добавить'));
+    await tester.tap(find.text('Сохранить'));
     await tester.pumpAndSettle();
-    expect(find.text('Test task'), findsOneWidget);
+    expect(find.text('1. Test task'), findsOneWidget);
 
     await tester.pumpWidget(MyApp(appRouter: AppRouter(onboardingSeen: true)));
-    await _pumpUntilFound(tester, find.text('Test task'));
+    await _pumpUntilFound(tester, find.text('1. Test task'));
 
-    await tester.tap(find.text('Test task'));
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(0), 'Second task');
+    await tester.tap(find.text('Сохранить'));
+    await tester.pumpAndSettle();
+    expect(find.text('2. Second task'), findsOneWidget);
+
+    await tester.longPress(find.text('2. Second task'));
+    await tester.pumpAndSettle();
+    expect(find.text('Редактировать задачу'), findsOneWidget);
+    expect(find.text('Изменить'), findsOneWidget);
+    expect(find.text('Second task'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).at(0), 'Updated task');
+    await tester.enterText(find.byType(TextField).at(1), 'Updated description');
+    await tester.tap(find.text('Изменить'));
+    await _pumpUntilFound(tester, find.text('2. Updated task'));
+    expect(find.text('1. Test task'), findsOneWidget);
+
+    await tester.pumpWidget(MyApp(appRouter: AppRouter(onboardingSeen: true)));
+    await _pumpUntilFound(tester, find.text('2. Updated task'));
+    await tester.tap(find.text('2. Updated task'));
+    await tester.pumpAndSettle();
+    expect(find.text('Updated description'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('1. Test task'));
     await tester.pumpAndSettle();
     expect(find.text('Заметка'), findsOneWidget);
     expect(find.text('Test description'), findsOneWidget);
@@ -155,6 +196,6 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.check));
     await tester.pumpAndSettle();
-    expect(find.text('Пока нет задач'), findsOneWidget);
+    expect(find.text('1. Updated task'), findsOneWidget);
   });
 }

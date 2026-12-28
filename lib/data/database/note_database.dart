@@ -61,6 +61,26 @@ final class NoteDatabase {
     return note.copyWithId(id);
   }
 
+  Future<void> updateNote(NoteModel note) async {
+    final id = note.id;
+    if (id == null) {
+      throw ArgumentError.value(note, 'note', 'Must have a database ID');
+    }
+
+    final db = await _database;
+    final updatedRows = await db.update(
+      _notesTable,
+      {'title': note.title, 'subtitle': note.subtitle},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+    if (updatedRows != 1) {
+      throw StateError(
+        'Expected to update note $id, updated $updatedRows rows',
+      );
+    }
+  }
+
   Future<void> deleteNote(int id) async {
     final db = await _database;
     await db.delete(_notesTable, where: 'id = ?', whereArgs: [id]);

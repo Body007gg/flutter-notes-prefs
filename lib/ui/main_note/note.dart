@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutterhomework3notes/router/auto_router.dart';
 import 'package:flutterhomework3notes/core/helper/date.dart';
 import 'package:flutterhomework3notes/core/ui/colors.dart';
+import 'package:flutterhomework3notes/data/database/note_database.dart';
 import 'package:flutterhomework3notes/data/data.models/note_model.dart';
-import 'package:flutterhomework3notes/ui/ui.note_detail/note_detail_screen.dart';
-import 'package:flutterhomework3notes/ui/ui.note_list/note_logic.dart';
 import 'package:flutterhomework3notes/ui/ui.note_list/widgets/NoteCard.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:auto_route/auto_route.dart';
@@ -18,6 +18,45 @@ class NoteScreen extends StatefulWidget {
 
 class _NoteScreenState extends State<NoteScreen> {
   final List<NoteModel> notes = [];
+  final NoteDatabase _noteDatabase = NoteDatabase();
+  bool _isLoading = true;
+  Object? _loadError;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadNotes();
+  }
+
+  Future<void> _loadNotes() async {
+    setState(() {
+      _isLoading = true;
+      _loadError = null;
+    });
+
+    try {
+      final savedNotes = await _noteDatabase.getNotes();
+      if (!mounted) return;
+      setState(() {
+        notes
+          ..clear()
+          ..addAll(savedNotes);
+        _isLoading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _loadError = error;
+        _isLoading = false;
+      });
+    }
+  }
+
+  void _showSaveError(Object error) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Не удалось сохранить задачу: $error')),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -79,7 +118,22 @@ class _NoteScreenState extends State<NoteScreen> {
         ),
         backgroundColor: AppColors.neutralBackground,
       ),
-      body: notes.isEmpty
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : _loadError != null
+          ? Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('Не удалось загрузить задачи: $_loadError'),
+                  TextButton(
+                    onPressed: _loadNotes,
+                    child: const Text('Повторить'),
+                  ),
+                ],
+              ),
+            )
+          : notes.isEmpty
           ? Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -132,16 +186,25 @@ class _NoteScreenState extends State<NoteScreen> {
                 return NoteCard(
                   note: note,
                   onTap: () async {
-                    final delete = await Navigator.push<bool>(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => NoteDetailScreen(note: note),
-                      ),
+                    final delete = await context.router.push<bool>(
+                      NoteDetailRoute(note: note),
                     );
                     if (delete == true) {
-                      setState(() {
-                        notes.removeAt(index);
-                      });
+                      try {
+                        final noteId = note.id;
+                        if (noteId == null) {
+                          throw StateError('Saved note is missing its ID');
+                        }
+                        await _noteDatabase.deleteNote(noteId);
+                        if (!mounted) return;
+                        setState(() {
+                          notes.removeWhere(
+                            (savedNote) => savedNote.id == noteId,
+                          );
+                        });
+                      } catch (error) {
+                        if (mounted) _showSaveError(error);
+                      }
                     }
                   },
                 );
@@ -171,14 +234,19 @@ class _NoteScreenState extends State<NoteScreen> {
       // ),
       floatingActionButton: FloatingActionButton(
         onPressed: () async {
-          final result = await Navigator.push<NoteModel>(
-            context,
-            MaterialPageRoute(builder: (context) => const LogicNote()),
+          final result = await context.router.push<NoteModel>(
+            const LogicNoteRoute(),
           );
           if (result != null) {
-            setState(() {
-              notes.add(result);
-            });
+            try {
+              final savedNote = await _noteDatabase.insertNote(result);
+              if (!mounted) return;
+              setState(() {
+                notes.add(savedNote);
+              });
+            } catch (error) {
+              if (mounted) _showSaveError(error);
+            }
           }
         },
         backgroundColor: AppColors.primaryAccent,

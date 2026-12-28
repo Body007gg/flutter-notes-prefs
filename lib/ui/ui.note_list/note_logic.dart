@@ -1,3 +1,4 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutterhomework3notes/core/ui/colors.dart';
 import 'package:flutterhomework3notes/data/data.local/pref.dart';
@@ -6,8 +7,7 @@ import 'package:flutterhomework3notes/ui/ui.note_detail/widgets/app_button.dart'
 import 'package:flutterhomework3notes/ui/ui.note_detail/widgets/custom_text_field.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-// import 'package:flutterhomework3notes/Button/widgetButton.dart';
-
+@RoutePage(name: 'LogicNoteRoute')
 class LogicNote extends StatefulWidget {
   const LogicNote({super.key});
 
@@ -60,7 +60,7 @@ class _LogicNoteState extends State<LogicNote> {
         leading: Padding(
           padding: const EdgeInsets.only(left: 24, top: 4, bottom: 4, right: 8),
           child: IconButton(
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: () => context.router.pop(),
             icon: const Icon(Icons.arrow_back_ios_new),
             iconSize: 18,
             style: IconButton.styleFrom(
@@ -100,8 +100,7 @@ class _LogicNoteState extends State<LogicNote> {
           AppButton(
             text: 'Добавить',
             onPressed: () {
-              Navigator.pop(
-                context,
+              context.router.pop(
                 NoteModel(
                   title: titleController.text.trim(),
                   subtitle: descController.text.trim(),

@@ -2,7 +2,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 const String Keytext = 'title_key';
 const String KeyDesc = 'desc_key';
-const String KeyOnboarding = 'Onboarding_seen';
+const String keyOnboarding = 'Onboarding_seen';
 
 final class Pref {
   late final SharedPreferences prefs;
@@ -17,16 +17,20 @@ final class Pref {
   String? getText() {
     return prefs.getString(Keytext);
   }
-  void SaveDesc(String desc){
-    prefs.setString(KeyDesc,desc);
+
+  void SaveDesc(String desc) {
+    prefs.setString(KeyDesc, desc);
   }
-  String? getDesc(){
+
+  String? getDesc() {
     return prefs.getString(KeyDesc);
   }
-  void Onboarding_screen(bool on_board){
-    prefs.setBool(KeyOnboarding, on_board);
+
+  Future<void> setOnboardingSeen(bool seen) async {
+    await prefs.setBool(keyOnboarding, seen);
   }
-  bool getOnboarding(){
-    return prefs.getBool(KeyOnboarding) ?? false;
+
+  bool getOnboarding() {
+    return prefs.getBool(keyOnboarding) ?? false;
   }
 }

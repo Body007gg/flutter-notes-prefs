@@ -11,6 +11,69 @@
 part of 'auto_router.dart';
 
 /// generated route for
+/// [LogicNote]
+class LogicNoteRoute extends PageRouteInfo<void> {
+  const LogicNoteRoute({List<PageRouteInfo>? children})
+    : super(LogicNoteRoute.name, initialChildren: children);
+
+  static const String name = 'LogicNoteRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const LogicNote();
+    },
+  );
+}
+
+/// generated route for
+/// [NoteDetailScreen]
+class NoteDetailRoute extends PageRouteInfo<NoteDetailRouteArgs> {
+  NoteDetailRoute({
+    Key? key,
+    required NoteModel note,
+    List<PageRouteInfo>? children,
+  }) : super(
+         NoteDetailRoute.name,
+         args: NoteDetailRouteArgs(key: key, note: note),
+         initialChildren: children,
+       );
+
+  static const String name = 'NoteDetailRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<NoteDetailRouteArgs>();
+      return NoteDetailScreen(key: args.key, note: args.note);
+    },
+  );
+}
+
+class NoteDetailRouteArgs {
+  const NoteDetailRouteArgs({this.key, required this.note});
+
+  final Key? key;
+
+  final NoteModel note;
+
+  @override
+  String toString() {
+    return 'NoteDetailRouteArgs{key: $key, note: $note}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! NoteDetailRouteArgs) return false;
+    return key == other.key && note == other.note;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ note.hashCode;
+}
+
+/// generated route for
 /// [NoteScreen]
 class NoteRoute extends PageRouteInfo<void> {
   const NoteRoute({List<PageRouteInfo>? children})

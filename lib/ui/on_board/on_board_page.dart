@@ -1,7 +1,7 @@
-import 'package:auto_route/annotations.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutterhomework3notes/core/ui/colors.dart';
+import 'package:flutterhomework3notes/data/data.local/pref.dart';
 import 'package:flutterhomework3notes/router/auto_router.dart';
 import 'package:flutterhomework3notes/ui/on_board/widget/on_board_model.dart';
 import 'package:flutterhomework3notes/ui/on_board/widget/on_board_widget.dart';
@@ -34,6 +34,22 @@ List<OnBoardModel> listOnBoard = [
 
 class _OnBoardPageState extends State<OnBoardPage> {
   final PageController _pageController = PageController();
+  final Pref _pref = Pref();
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _finishOnboarding() async {
+    await _pref.init();
+    await _pref.setOnboardingSeen(true);
+    if (mounted) {
+      context.router.replace(const NoteRoute());
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -48,7 +64,7 @@ class _OnBoardPageState extends State<OnBoardPage> {
               isVisibleSkip: listOnBoard.length != index + 1,
               onStart: () {
                 if (listOnBoard.length == index + 1) {
-                  context.router.replace(const NoteRoute());
+                  _finishOnboarding();
                 } else {
                   _pageController.animateToPage(
                     index + 1,
@@ -59,13 +75,11 @@ class _OnBoardPageState extends State<OnBoardPage> {
               },
 
               onSkip: () {
-                if (listOnBoard.length != index + 1) {
-                  _pageController.animateToPage(
-                    listOnBoard.length,
-                    duration: Duration(milliseconds: 500),
-                    curve: Curves.easeIn,
-                  );
-                }
+                _pageController.animateToPage(
+                  listOnBoard.length - 1,
+                  duration: const Duration(milliseconds: 500),
+                  curve: Curves.easeIn,
+                );
               },
               onBoard: listOnBoard[index],
             );
